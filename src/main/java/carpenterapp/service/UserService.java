@@ -4,6 +4,7 @@ import carpenterapp.dto.UserDto;
 import carpenterapp.entity.User;
 import carpenterapp.mapper.UserMapper;
 import carpenterapp.repository.UserRepository;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +22,9 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public UserDto getUserByUsername(String username) {
-        User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException("User not found: " + username));
+        User user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+
         return UserMapper.toUserDto(user);
     }
 
