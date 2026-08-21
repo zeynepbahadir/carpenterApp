@@ -11,6 +11,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -25,11 +26,14 @@ class UserServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
     private UserService userService;
 
     @BeforeEach
     void setUp() {
-        userService = new UserService(userRepository);
+        userService = new UserService(userRepository, passwordEncoder);
     }
 
     @Test
@@ -66,6 +70,7 @@ class UserServiceTest {
         // arrange
         User savedUser = createTestUser();
         when(userRepository.save(any(User.class))).thenReturn(savedUser);
+        when(passwordEncoder.encode(PASSWORD)).thenReturn(PASSWORD);
 
         // act
         UserDto result = userService.createUser(USERNAME, PASSWORD);
@@ -73,6 +78,7 @@ class UserServiceTest {
         // assert
         assertEquals(USER_ID, result.getId());
         assertEquals(USERNAME, result.getUsername());
+        verify(passwordEncoder).encode(PASSWORD);
     }
 
     @Test
